@@ -18,9 +18,10 @@ clap = ["dep:clap"]
 cli = [
     "clap",
     "clap/color",
+    "clap/error-context",
     "clap/help",
-    "clap/usage",
     "clap/suggestions",
+    "clap/usage",
     "dep:anstream",
     "dep:clap_complete",
     "dep:clap_complete_command",
