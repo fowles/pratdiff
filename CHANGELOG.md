@@ -8,6 +8,8 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-05
+
 ### Added
 
 - Add `PrinterBuilder` for customizing printer options
@@ -186,7 +188,8 @@ Initial release.
 [3.0.0]: https://github.com/fowles/pratdiff/compare/2.0.0...3.0.0
 [3.1.0]: https://github.com/fowles/pratdiff/compare/3.0.0...3.1.0
 [3.1.1]: https://github.com/fowles/pratdiff/compare/3.1.0...3.1.1
-[Unreleased]: https://github.com/fowles/pratdiff/compare/5.1.0...main
+[Unreleased]: https://github.com/fowles/pratdiff/compare/6.0.0...main
+[6.0.0]: https://github.com/fowles/pratdiff/compare/5.1.0...6.0.0
 [5.1.0]: https://github.com/fowles/pratdiff/compare/5.0.2...5.1.0
 [5.0.2]: https://github.com/fowles/pratdiff/compare/5.0.1...5.0.2
 [5.0.1]: https://github.com/fowles/pratdiff/compare/5.0.0...5.0.1
