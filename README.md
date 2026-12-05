@@ -49,6 +49,30 @@ Options:
           Print version
 ```
 
+# Using as a library
+
+`pratdiff` also exposes a library API. The default features enable the `cli`
+feature so that `cargo build` and `cargo install` give you the binary.
+
+When you're using the library interface only, you can disable the default
+features to avoid pulling in the CLI-only dependencies (`anstream`, `clap`,
+`clap_complete`, `clap_complete_command`, and `common-path`):
+
+```toml
+# Full library, without the CLI dependencies
+pratdiff = { version = "5", default-features = false }
+
+# Same, plus the `clap::ValueEnum` implementation for `IgnoreWhitespace` for
+# easier integration into your own `clap` parsers
+pratdiff = { version = "5", default-features = false, features = ["clap"] }
+```
+
+The available features are:
+
+- `cli` (default): builds the `pratdiff` binary and enables the `clap` feature.
+- `clap`: derives `clap::ValueEnum` for `IgnoreWhitespace`, without pulling
+  in the rest of the CLI dependencies.
+
 # FAQ
 
 ## How do I install `pratdiff`?
