@@ -8,6 +8,10 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Extracted clap dependencies into a feature to allow lighter weight API use
+
 ## [5.0.2] - 2026-12-03
 
 ### Changed
