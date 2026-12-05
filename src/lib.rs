@@ -9,7 +9,8 @@ mod tokens;
 
 use std::path::Path;
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, clap::ValueEnum)]
+#[cfg_attr(feature = "clap", derive(clap::ValueEnum))]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum IgnoreWhitespace {
   #[default]
   LengthChanges,
