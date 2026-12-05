@@ -25,6 +25,7 @@ pub use diff::diff;
 pub use files::FilePairEvent;
 pub use files::walk_file_pairs;
 pub use printer::Printer;
+pub use printer::PrinterBuilder;
 pub use styles::Styles;
 pub use tokens::tokenize_lines;
 

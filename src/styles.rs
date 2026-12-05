@@ -13,6 +13,11 @@ pub struct Styles {
 }
 
 impl Styles {
+  /// A set of styles that emits no ANSI escape codes.
+  pub fn none() -> Styles {
+    Styles::default()
+  }
+
   /// A simple set of color choices reasonable for most colorized terminal
   /// output.
   pub fn simple() -> Styles {
