@@ -21,6 +21,28 @@ use crate::styles::Styles;
 use crate::tokenize_lines;
 use crate::tokens::split_lines;
 
+/// Renders diffs and file-level events to a writer.
+///
+/// By default the output is colorized with [`Styles::simple`]. Use
+/// [`Printer::builder`] to customize the styles or to disable styling
+/// entirely with [`PrinterBuilder::without_styles`].
+///
+/// # Examples
+///
+/// ```
+/// use std::path::PathBuf;
+///
+/// use pratdiff::Printer;
+///
+/// let mut out = Vec::new();
+/// let mut printer = Printer::default(&mut out, 3, PathBuf::new());
+/// printer.print_diff(true, b"old\n", b"new\n")?;
+///
+/// let output = String::from_utf8(out).unwrap();
+/// assert!(output.contains("old"));
+/// assert!(output.contains("new"));
+/// # Ok::<(), std::io::Error>(())
+/// ```
 pub struct Printer<'a> {
   styles: Styles,
   writer: &'a mut dyn Write,
@@ -29,13 +51,82 @@ pub struct Printer<'a> {
   pub ignore_whitespace: IgnoreWhitespace,
 }
 
+/// Builder for configuring a [`Printer`].
+///
+/// Created with [`Printer::builder`]. A builder that is not customized uses
+/// the default styles and whitespace handling.
+///
+/// # Examples
+///
+/// ```
+/// use std::path::PathBuf;
+///
+/// use pratdiff::Printer;
+///
+/// let mut out = Vec::new();
+/// let mut printer = Printer::builder(&mut out, 3, PathBuf::new())
+///   .without_styles()
+///   .build();
+/// printer.print_diff(true, b"old\n", b"new\n")?;
+///
+/// let output = String::from_utf8(out).unwrap();
+/// assert!(!output.contains('\x1b'));
+/// # Ok::<(), std::io::Error>(())
+/// ```
+pub struct PrinterBuilder<'a> {
+  styles: Styles,
+  writer: &'a mut dyn Write,
+  context: usize,
+  common_prefix: PathBuf,
+  ignore_whitespace: IgnoreWhitespace,
+}
+
+impl<'a> PrinterBuilder<'a> {
+  /// Disables all output styling, including colors and text effects.
+  pub fn without_styles(mut self) -> Self {
+    self.styles = Styles::none();
+    self
+  }
+
+  /// Replaces the default styles with the supplied ones.
+  pub fn with_styles(mut self, styles: Styles) -> Self {
+    self.styles = styles;
+    self
+  }
+
+  /// Sets how whitespace is treated while diffing.
+  pub fn with_ignore_whitespace(
+    mut self,
+    ignore_whitespace: IgnoreWhitespace,
+  ) -> Self {
+    self.ignore_whitespace = ignore_whitespace;
+    self
+  }
+
+  /// Builds the [`Printer`].
+  pub fn build(self) -> Printer<'a> {
+    Printer {
+      styles: self.styles,
+      writer: self.writer,
+      context: self.context,
+      common_prefix: self.common_prefix,
+      ignore_whitespace: self.ignore_whitespace,
+    }
+  }
+}
+
 impl<'a> Printer<'a> {
-  pub fn default(
+  /// Creates a builder for a [`Printer`] with the default styling and
+  /// whitespace handling.
+  ///
+  /// Use [`PrinterBuilder::with_ignore_whitespace`] to override the whitespace
+  /// handling.
+  pub fn builder(
     writer: &'a mut dyn Write,
     context: usize,
     common_prefix: PathBuf,
-  ) -> Printer<'a> {
-    Printer {
+  ) -> PrinterBuilder<'a> {
+    PrinterBuilder {
       styles: Styles::simple(),
       writer,
       context,
@@ -44,19 +135,15 @@ impl<'a> Printer<'a> {
     }
   }
 
-  pub fn new(
+  /// Creates a printer with the default styles and whitespace handling.
+  ///
+  /// Use [`Printer::builder`] to customize the styles or whitespace handling.
+  pub fn default(
     writer: &'a mut dyn Write,
     context: usize,
     common_prefix: PathBuf,
-    ignore_whitespace: IgnoreWhitespace,
   ) -> Printer<'a> {
-    Printer {
-      styles: Styles::simple(),
-      writer,
-      context,
-      common_prefix,
-      ignore_whitespace,
-    }
+    Printer::builder(writer, context, common_prefix).build()
   }
 
   pub fn print_file_pair_event(&mut self, event: FilePairEvent) -> Result<()> {
@@ -409,7 +496,9 @@ mod tests {
   use crate::parse_diff;
 
   fn printer_for(buf: &mut Vec<u8>) -> Printer<'_> {
-    Printer::new(buf, 3, PathBuf::new(), IgnoreWhitespace::No)
+    Printer::builder(buf, 3, PathBuf::new())
+      .with_ignore_whitespace(IgnoreWhitespace::No)
+      .build()
   }
 
   /// Strip ANSI escape codes from output for plain-text assertions.
@@ -462,5 +551,36 @@ mod tests {
     );
     assert!(out.contains("-old line"));
     assert!(out.contains("+new line"));
+  }
+
+  #[test]
+  fn without_styles_emits_no_ansi() {
+    let mut buf = Vec::new();
+    Printer::builder(&mut buf, 3, PathBuf::new())
+      .without_styles()
+      .build()
+      .print_diff(true, b"old\n", b"new\n")
+      .unwrap();
+    let out = String::from_utf8(buf).unwrap();
+    assert!(!out.contains('\x1b'), "expected no ANSI escapes in {out:?}");
+    assert!(out.contains("-old"));
+    assert!(out.contains("+new"));
+  }
+
+  #[test]
+  fn with_styles_applies_custom_styles() {
+    let styles = Styles {
+      old: Style::new().red(),
+      ..Styles::default()
+    };
+
+    let mut buf = Vec::new();
+    Printer::builder(&mut buf, 3, PathBuf::new())
+      .with_styles(styles)
+      .build()
+      .print_diff(true, b"old\n", b"new\n")
+      .unwrap();
+    let out = String::from_utf8(buf).unwrap();
+    assert!(out.contains("\x1b[31m"), "expected red old line in {out:?}");
   }
 }

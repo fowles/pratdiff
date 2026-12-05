@@ -77,12 +77,10 @@ fn main() -> Result<(), Box<dyn Error>> {
       } else {
         common_path(&lhs, &rhs).unwrap_or_default()
       };
-      let mut p = pratdiff::Printer::new(
-        &mut stdout,
-        args.context,
-        common_prefix,
-        args.ignore_whitespace,
-      );
+      let mut p =
+        pratdiff::Printer::builder(&mut stdout, args.context, common_prefix)
+          .with_ignore_whitespace(args.ignore_whitespace)
+          .build();
       if args.cluster {
         let clusters =
           pratdiff::cluster_files(&lhs, &rhs, args.ignore_whitespace);
@@ -105,12 +103,10 @@ fn main() -> Result<(), Box<dyn Error>> {
       std::io::stdin().read_to_end(&mut input)?;
       let input = anstream::adapter::strip_bytes(&input).into_vec();
 
-      let mut p = pratdiff::Printer::new(
-        &mut stdout,
-        args.context,
-        PathBuf::new(),
-        args.ignore_whitespace,
-      );
+      let mut p =
+        pratdiff::Printer::builder(&mut stdout, args.context, PathBuf::new())
+          .with_ignore_whitespace(args.ignore_whitespace)
+          .build();
       if args.cluster {
         let diffs = pratdiff::parse_diff::parse(&input);
         let clusters = pratdiff::rediff_cluster(&diffs, args.ignore_whitespace);
