@@ -32,16 +32,10 @@ use crate::tokens::split_lines;
 /// ```
 /// use std::path::PathBuf;
 ///
-/// use pratdiff::IgnoreWhitespace;
 /// use pratdiff::Printer;
 ///
 /// let mut out = Vec::new();
-/// let mut printer = Printer::new(
-///   &mut out,
-///   3,
-///   PathBuf::new(),
-///   IgnoreWhitespace::No,
-/// );
+/// let mut printer = Printer::default(&mut out, 3, PathBuf::new());
 /// printer.print_diff(true, b"old\n", b"new\n")?;
 ///
 /// let output = String::from_utf8(out).unwrap();
@@ -59,8 +53,8 @@ pub struct Printer<'a> {
 
 /// Builder for configuring a [`Printer`].
 ///
-/// Created with [`Printer::builder`]. A builder that is not customized
-/// produces the same printer as [`Printer::new`].
+/// Created with [`Printer::builder`]. A builder that is not customized uses
+/// the default styles and whitespace handling.
 ///
 /// # Examples
 ///
@@ -141,23 +135,15 @@ impl<'a> Printer<'a> {
     }
   }
 
+  /// Creates a printer with the default styles and whitespace handling.
+  ///
+  /// Use [`Printer::builder`] to customize the styles or whitespace handling.
   pub fn default(
     writer: &'a mut dyn Write,
     context: usize,
     common_prefix: PathBuf,
   ) -> Printer<'a> {
     Printer::builder(writer, context, common_prefix).build()
-  }
-
-  pub fn new(
-    writer: &'a mut dyn Write,
-    context: usize,
-    common_prefix: PathBuf,
-    ignore_whitespace: IgnoreWhitespace,
-  ) -> Printer<'a> {
-    Printer::builder(writer, context, common_prefix)
-      .with_ignore_whitespace(ignore_whitespace)
-      .build()
   }
 
   pub fn print_file_pair_event(&mut self, event: FilePairEvent) -> Result<()> {
@@ -510,7 +496,9 @@ mod tests {
   use crate::parse_diff;
 
   fn printer_for(buf: &mut Vec<u8>) -> Printer<'_> {
-    Printer::new(buf, 3, PathBuf::new(), IgnoreWhitespace::No)
+    Printer::builder(buf, 3, PathBuf::new())
+      .with_ignore_whitespace(IgnoreWhitespace::No)
+      .build()
   }
 
   /// Strip ANSI escape codes from output for plain-text assertions.
