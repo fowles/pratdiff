@@ -8,6 +8,15 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Add `PrinterBuilder` for customizing printer options
+
+### Removed
+
+- Remove `Printer::new` in favor of `PrinterBuilder`
+
+
 ## [5.1.0] - 2026-12-05
 
 ### Changed
