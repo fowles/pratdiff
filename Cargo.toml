@@ -44,7 +44,7 @@ itertools = "0.15.0"
 owo-colors = "4.4.2"
 unicode-segmentation = "1.13.3"
 regex = "1.13.2"
-walkdir = "2.5.1"
+walkdir = "3.1.1"
 
 [dev-dependencies]
 anstream = "1.0.1"

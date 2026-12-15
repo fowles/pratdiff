@@ -8,6 +8,10 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Updated `walkdir` dependency to 3.1.1
+
 ## [6.0.0] - 2026-12-05
 
 ### Added
