@@ -236,7 +236,7 @@ fn process_entry_pair(
     (Some(lhs), Some(rhs)) => {
       cfg_if::cfg_if! {
         if #[cfg(unix)] {
-          use walkdir::DirEntryExt;
+          use walkdir::os::unix::DirEntryExt;
           if lhs.ino() == rhs.ino() {
             return None;
           }
