@@ -8,6 +8,12 @@ and this project adheres to
 
 ## [Unreleased]
 
+## [6.0.2] - 2026-12-22
+
+### Changed
+
+- Updated `itertools` dependency to 0.16.0
+
 ## [6.0.1] - 2026-12-15
 
 ### Changed
@@ -194,7 +200,8 @@ Initial release.
 [3.0.0]: https://github.com/fowles/pratdiff/compare/2.0.0...3.0.0
 [3.1.0]: https://github.com/fowles/pratdiff/compare/3.0.0...3.1.0
 [3.1.1]: https://github.com/fowles/pratdiff/compare/3.1.0...3.1.1
-[Unreleased]: https://github.com/fowles/pratdiff/compare/6.0.1...main
+[Unreleased]: https://github.com/fowles/pratdiff/compare/6.0.2...main
+[6.0.2]: https://github.com/fowles/pratdiff/compare/6.0.1...6.0.2
 [6.0.1]: https://github.com/fowles/pratdiff/compare/6.0.0...6.0.1
 [6.0.0]: https://github.com/fowles/pratdiff/compare/5.1.0...6.0.0
 [5.1.0]: https://github.com/fowles/pratdiff/compare/5.0.2...5.1.0
